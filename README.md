@@ -8,15 +8,16 @@ A text-game arcade in C++20. This is the starting point for **Lab 14: Searching 
 | --- | --- | --- |
 | Arcade (finished) | `arcade.*`, `game.*`, the four games | After each game the arcade asks for a name, records the score, and has an **H. High Scores** option |
 | Data and declarations | `include/score_entry.h`, `include/sorting.h` | `ScoreEntry`, `Comparator`, and all six sort and search signatures |
-| **Sorting** | `src/sorting.cpp` | `merge_sort` and its helpers are written. **The four functions you write are stubs.** |
+| **Sorting** | `src/sorting.cpp` | `merge_sort` and its helpers are provided; selection sort, insertion sort, and both name searches implement the Lab 14 functions. |
 | Leaderboard | `leaderboard.*` | Finished. It calls your functions, so High Scores works when they pass their tests. |
 | Analysis harness | `app/analysis_main.cpp` | Sizes 10, 100, 1000; random, ascending, descending input; all three sorts |
 | Tests | `tests/test_sorting.cpp` | Two provided tests. You add two more. |
 | Notes to fill in | `ANALYSIS.md`, `GDB_LOG.md` | |
 
-## Expect failing tests at first
+## Tests
 
-The four stubs do nothing, so the provided tests fail until you write them. Failing tests are your to-do list. Everything else builds and the rest of the tests pass.
+The sorting tests cover score ordering, comparison counts, empty input,
+duplicate scores, and binary-search ranges of size 0 through 8.
 
 ## Build and run
 

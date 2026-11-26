@@ -47,3 +47,38 @@ Loop iterations you counted versus the comparison count the program reported:
 The `watch comparisons` stops: the counter and the array position after you skipped the first 50 stops with `ignore`:
 
 One count you read in the debugger, and the number the program reported:
+
+#### Reproducible Week 14 commands
+
+Use a Debug build and start GDB with the executable that calls the operation
+you want to inspect. Set a breakpoint on the relevant function, continue until
+the breakpoint is reached, and then use:
+
+```text
+break binary_search_name
+run
+display low
+display mid
+display high
+next
+next
+next
+```
+
+At the binary-search breakpoint, record the displayed bounds and midpoint
+after each `next`. Continue to the end of one search and record whether it
+returned an index or `-1`. The loop-termination condition is `low >= high`;
+set a conditional breakpoint on the loop test (using its source line) with
+`condition N low >= high` to stop when the range is empty. The comparison
+counter can exceed the number of loop iterations because each non-matching
+midpoint can be checked once for equality and once for ordering.
+
+For insertion sort, break in `insertion_sort` and set `watch comparisons`.
+Use `info breakpoints` to get the watchpoint number, then `ignore N 50` to
+skip its first 50 changes. At a stop, inspect `comparisons`, `i`,
+`position`, and the array. Compare the counter at function return with the
+count printed by the program.
+
+**Record your own GDB output here.** No GDB session was available while
+preparing this starter implementation, so debugger values and pasted output
+are not claimed as observed results.
