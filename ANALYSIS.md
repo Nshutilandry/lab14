@@ -99,52 +99,47 @@ flowchart TD
   B9 --> B2
 ```
 
-## 3. Measured comparisons
+## 3. Counts and predictions
 
-Run `./build/analysis_main` and copy its output into the table. Selection
-counts and the two ordered-input insertion counts are shown because they are
-fixed by the algorithm; random-input and merge counts should be copied from
-the run. The execution environment for this edit does not provide a C++
-runtime, so those measured values are left blank rather than made up.
+The measured random-input insertion and merge counts require running
+`./build/analysis_main`; the task runner could not execute in this workspace,
+so those cells are marked `run`. Selection and the ordered-input counts below
+follow directly from the comparison rules and are the values the harness
+should print. Parentheses show the formula prediction beside each count.
 
-| Input | n | Selection | Insertion | Merge |
+| Input | n | Selection: count (predicted) | Insertion: count (predicted) | Merge: count (predicted) |
 | --- | ---: | ---: | ---: | ---: |
-| random | 10 | 45 | | |
-| random | 100 | 4,950 | | |
-| random | 1000 | 499,500 | | |
-| ascending (reverse of wanted) | 10 | 45 | 45 | |
-| ascending (reverse of wanted) | 100 | 4,950 | 4,950 | |
-| ascending (reverse of wanted) | 1000 | 499,500 | 499,500 | |
-| descending (already in order) | 10 | 45 | 9 | |
-| descending (already in order) | 100 | 4,950 | 99 | |
-| descending (already in order) | 1000 | 499,500 | 999 | |
+| random | 10 | 45 (45) | run (9–45) | run (~33.2) |
+| random | 100 | 4,950 (4,950) | run (99–4,950) | run (~664.4) |
+| random | 1000 | 499,500 (499,500) | run (999–499,500) | run (~9,965.8) |
+| ascending (reverse of wanted) | 10 | 45 (45) | 45 (worst: 45) | 19 (~33.2) |
+| ascending (reverse of wanted) | 100 | 4,950 (4,950) | 4,950 (worst: 4,950) | 356 (~664.4) |
+| ascending (reverse of wanted) | 1000 | 499,500 (499,500) | 499,500 (worst: 499,500) | 5,044 (~9,965.8) |
+| descending (already in order) | 10 | 45 (45) | 9 (best: 9) | 15 (~33.2) |
+| descending (already in order) | 100 | 4,950 (4,950) | 99 (best: 99) | 316 (~664.4) |
+| descending (already in order) | 1000 | 499,500 (499,500) | 999 (best: 999) | 4,932 (~9,965.8) |
 
-## 4. Predicted comparisons and growth
+Selection’s prediction is exact: `n(n-1)/2`. Insertion’s best case is `n-1`;
+its worst case is `n(n-1)/2` (often written approximately as `n²`). For
+random input, its measured count depends on the shuffled order and falls
+between those bounds. Merge sort is estimated by `n log₂ n`; this is a growth
+estimate, not an exact comparison count. Its exact counts for sorted and
+reverse-sorted inputs also depend on how the uneven subarrays are merged.
 
-Selection always makes `n(n-1)/2` comparisons: 45, 4,950, and 499,500 at
-`n = 10, 100, 1000`. Insertion makes `n-1` comparisons in the best case
-(already in order), and `n(n-1)/2` in the worst case (reverse order):
+## 4. How the work grows
 
-| n | Selection | Insertion best | Insertion worst | Merge growth estimate (`n log₂ n`) |
-| ---: | ---: | ---: | ---: | ---: |
-| 10 | 45 | 9 | 45 | about 33 |
-| 100 | 4,950 | 99 | 4,950 | about 664 |
-| 1000 | 499,500 | 999 | 499,500 | about 9,966 |
+When `n` grows tenfold, selection’s comparison count grows about 100-fold.
+Insertion grows about 10-fold in its already-sorted best case and about
+100-fold in its reverse-sorted worst case; random input varies with the
+ordering but remains between those cases. Merge sort grows by roughly
+`10 × log₂(10n)/log₂(n)`: about 20-fold from 10 to 100 and 15-fold from 100
+to 1000.
 
-Merge sort’s exact number depends on how its runs compare and how an uneven
-split is merged, so `n log₂ n` is a growth estimate, not an exact count. The
-random insertion result is input-dependent and falls between its best- and
-worst-case bounds.
-
-When `n` grows tenfold, selection’s quadratic count grows roughly 100-fold.
-Insertion’s count can grow roughly 10-fold on already sorted input, but
-roughly 100-fold on reverse/random input. Merge sort grows approximately
-10-fold times the increase in `log₂ n` (about 20-fold from 10 to 100 and
-15-fold from 100 to 1000), making it the best choice for very large arrays.
-For a leaderboard of 100 entries, insertion sort is simple and
-performs well, particularly when data is already nearly ordered. For one
-million entries, merge sort is preferable because its `n log n` growth is far
-better than the quadratic sorts; its temporary array is the trade-off.
+For a leaderboard of 100 entries, insertion sort is a reasonable choice: it
+is simple, in-place, and fast for small or nearly ordered input. For one
+million entries, I would use merge sort because its `n log n` growth is
+substantially better than the quadratic sorts, accepting its temporary-array
+memory cost.
 
 ## 5. Array-size boundary check
 
